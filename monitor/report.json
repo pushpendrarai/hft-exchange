@@ -3,37 +3,37 @@
     [
       "Independent JVMs",
       "active",
-      "Six JVMs compiled. Verifying health, restart and shutdown."
+      "Six separate JVMs verified on Linux. Windows launch pending."
     ],
     [
       "Queue & Disruptor",
       "done",
-      "1,202 commands across four shards. Verified queue indexes and worker recovery."
+      "1,202-command recovery test and four bounded rings verified."
     ],
     [
       "Trading terminal",
-      "active",
-      "Angular desk and service trace in development."
+      "done",
+      "Angular browser test passed, including order animation."
     ],
     [
       "Hybrid deployment",
-      "active",
-      "Authenticated outbound relay in development."
+      "blocked",
+      "Signed loopback tested. Windows pairing and Firebase release pending."
     ],
     [
       "Automated tests",
-      "active",
-      "Writing book, integration and recovery checks."
+      "done",
+      "Passed worker failure, restart, concurrency and browser tests."
     ],
     [
       "Independent review",
-      "active",
-      "Reviewing resource limits, recovery and deployment safety."
+      "done",
+      "Independent review passed for the isolated paper demo."
     ],
     [
       "Release",
-      "queued",
-      "The original Render application remains live."
+      "active",
+      "Isolated preview only. Original service preserved."
     ]
   ],
   "agents": [
@@ -44,7 +44,7 @@
     ],
     [
       "Java pipeline",
-      "active",
+      "done",
       "Windows launch and shutdown"
     ],
     [
@@ -54,7 +54,7 @@
     ],
     [
       "Angular",
-      "active",
+      "done",
       "Trading desk, architecture trace and order replay"
     ],
     [
@@ -64,13 +64,18 @@
     ],
     [
       "QA",
-      "active",
+      "done",
       "End-to-end tests and restart verification"
     ],
     [
       "Independent review",
-      "active",
+      "done",
       "Correctness, security, performance and release decision"
+    ],
+    [
+      "Hosted sandbox",
+      "done",
+      "Shared in-memory paper book and stage measurements"
     ]
   ],
   "builds": [
@@ -82,13 +87,13 @@
     ],
     [
       "Angular",
-      "active",
-      "Building"
+      "done",
+      "Production bundle built"
     ],
     [
       "Integration",
-      "queued",
-      "Waiting"
+      "done",
+      "Java and Node tested together"
     ]
   ],
   "tests": [
@@ -105,17 +110,41 @@
       "Pass"
     ],
     [
-      "Relay protocol",
+      "Signed relay",
       "done",
-      "8 checks · loopback bridge",
+      "Loopback signature, replay and disconnect",
+      "Pass"
+    ],
+    [
+      "Integration",
+      "done",
+      "11 checks including worker loss and restart",
+      "Pass"
+    ],
+    [
+      "Angular",
+      "done",
+      "3 unit tests",
+      "Pass"
+    ],
+    [
+      "Hosted demo",
+      "done",
+      "SSE, matching, depth and duplicates",
+      "Pass"
+    ],
+    [
+      "Chromium",
+      "done",
+      "Monitor, order submission and six stages",
       "Pass"
     ]
   ],
   "deployments": [
     [
       "Windows PC",
-      "active",
-      "Testing isolated processes"
+      "blocked",
+      "Local pairing pending"
     ],
     [
       "Render · free",
@@ -129,14 +158,17 @@
     ]
   ],
   "blockers": [
-    "The local shell cannot resolve Google’s Firebase API. Checking hosting options."
+    "Windows host unavailable for final launch and key pairing.",
+    "Firebase Spark site awaits authenticated deployment."
   ],
   "log": [
     "Read GitHub issues #1–7 and verified the existing free Render service.",
     "Created the isolated feat/hybrid-exchange branch.",
     "Defined service contracts and assigned implementation and QA.",
     "Compiled Java gateway, workers and telemetry.",
-    "Initialized classic Hosting on Firebase Spark."
+    "Initialized classic Hosting on Firebase Spark.",
+    "Verified six distinct Linux processes before and after restart.",
+    "Fixed initial trace selection and passed browser test."
   ],
-  "updated": "2026-12-14T17:30:04.924Z"
+  "updated": "2026-12-15T03:31:35.325793+00:00"
 }

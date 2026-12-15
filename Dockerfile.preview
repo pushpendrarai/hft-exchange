@@ -1,0 +1,26 @@
+FROM eclipse-temurin:21-jdk AS java
+WORKDIR /app
+ADD --checksum=sha256:4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593 https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar gson.jar
+COPY engine/src/Model.java engine/src/OrderBook.java engine/src/Risk.java engine/test/BookTest.java cloud/*.java ./
+RUN javac -cp gson.jar -d out *.java && java -cp out:gson.jar BookTest && java -cp out:gson.jar CloudTest && chmod 644 gson.jar
+FROM node:22-bookworm-slim AS web
+WORKDIR /app/terminal
+COPY terminal/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY terminal/ ./
+RUN npm test && npm run build
+WORKDIR /app
+COPY relay/ relay/
+RUN node --test relay/link.test.mjs
+FROM eclipse-temurin:21-jre-jammy
+WORKDIR /app
+COPY --from=web /usr/local/bin/node /usr/local/bin/node
+COPY --from=web /app/terminal/dist terminal/dist
+COPY --from=java /app/out out
+COPY --from=java /app/gson.jar gson.jar
+COPY monitor/ monitor/
+COPY relay/server.mjs relay/link.mjs relay/protocol.mjs relay/
+RUN node --version
+USER 10001
+ENV PORT=8080
+CMD ["node","relay/server.mjs"]

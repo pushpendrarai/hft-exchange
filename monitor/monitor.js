@@ -23,7 +23,7 @@ function render(d,live){
   for(const key of ['blockers','log'])show(key,[...d[key]].reverse().map(t=>'<div class="note">'+esc(t)+'</div>').join('')||'<div class="note">None reported</div>');
   el('assigned').textContent=active+' active · '+d.agents.length+' assignments';
   const h=d.runtime;
-  show('runtime','<div class="note">'+(h?.online?'● '+h.services.filter(x=>x.online).length+' JVMs online':'○ Engine '+(live?'offline':'status unavailable'))+'</div>');
+  show('runtime','<div class="note">'+(d.relay?'Windows bridge '+(d.relay.connected?'connected':'offline'):h?.online?'● '+h.services.filter(x=>x.online).length+' JVMs online':'○ Engine '+(live?'offline':'status unavailable'))+'</div>');
   el('signal').textContent=live?'Live monitor':'Saved report';
   el('signal').className=live?'done':'blocked';
   el('time').textContent='Checked '+stamp(Date.now());
