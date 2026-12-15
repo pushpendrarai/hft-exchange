@@ -17,8 +17,8 @@
     ],
     [
       "Hybrid deployment",
-      "active",
-      "See live checks for bridge and Firebase connectivity."
+      "done",
+      "Firebase and Render verified. Signed PC connection tested with six distinct JVMs."
     ],
     [
       "Automated tests",
@@ -33,7 +33,7 @@
     [
       "Release",
       "active",
-      "Isolated preview only. Original service preserved."
+      "Isolated release live. Original service preserved."
     ]
   ],
   "agents": [
@@ -174,7 +174,8 @@
     "Initialized classic Hosting on Firebase Spark.",
     "Verified six distinct Linux processes before and after restart.",
     "Fixed initial trace selection and passed browser test.",
-    "All 11 Windows integration checks passed."
+    "All 11 Windows integration checks passed.",
+    "Verified the public PC endpoint and Firebase Hosting release."
   ],
-  "updated": "2026-12-15T13:34:23.933Z"
+  "updated": "2026-12-15T13:37:44.707Z"
 }

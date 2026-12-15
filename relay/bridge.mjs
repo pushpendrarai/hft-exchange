@@ -25,7 +25,7 @@ export async function connect(url,key,signal){
   const base=dest.href.replace(/\/$/,'');
   const session=randomUUID(),cancel=new AbortController();
   const stop=AbortSignal.any([cancel.signal,signal]);
-  const timeout=()=>AbortSignal.any([stop,AbortSignal.timeout(6000)]);
+  const timeout=()=>AbortSignal.any([stop,AbortSignal.timeout(20000)]);
   const challengeResponse=await fetch(base+'/link/challenge',{redirect:'error',signal:timeout()});
   if(!challengeResponse.ok)throw Error('No relay');
   const {challenge}=parse(await bytes(challengeResponse.body,256));
@@ -83,9 +83,9 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   if(key.asymmetricKeyType!=='ed25519'||!process.env.HFT_RELAY_URL)throw Error('Configure HFT_RELAY_URL and bridge key');
   const abort=new AbortController();
   process.once('SIGINT',()=>abort.abort());
-  for(let n=0;n<6&&!abort.signal.aborted;n++){
+  for(let n=0;!abort.signal.aborted;n++){
     try{if(await connect(process.env.HFT_RELAY_URL,key,abort.signal))break}
-    catch{if(!abort.signal.aborted)console.error('Bridge disconnected. Check relay configuration and connectivity.')}
-    if(!abort.signal.aborted)await sleep(1000*2**n,undefined,{signal:abort.signal}).catch(()=>{});
+    catch(e){if(!abort.signal.aborted)console.error('Bridge disconnected.',e.cause?.code||e.name)}
+    if(!abort.signal.aborted)await sleep(1000*2**Math.min(n,5),undefined,{signal:abort.signal}).catch(()=>{});
   }
 }
