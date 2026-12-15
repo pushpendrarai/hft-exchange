@@ -1,3 +1,5 @@
+[Hybrid preview, Windows setup and verification](HYBRID.md)
+
 # HFT Exchange Lab — phase 1
 Paper exchange, no real broker or funds. Java 21, no external dependencies. Run Docker build and docker run -p 8080:8080, or javac -d out src/*.java then java -cp out Main from repo root.
  
