@@ -15,6 +15,39 @@ for(let n=0;n<60;n++){
 }
 if(!ready){child.kill();throw Error('Demo unavailable')}
 const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',json:'application/json'};
+const probes=new Map();
+function check(name,url,match,ttl=30000){
+ let item=probes.get(name);
+ if(!item||(!item.busy && Date.now()-item.at>ttl)){
+  item={busy:true,at:Date.now(),state:item?.state||'Checking'};
+  probes.set(name,item);
+  fetch(url,{signal:AbortSignal.timeout(45000),redirect:'error'}).then(async r=>{
+   item.state=r.ok?(match(await r.text())?'Online':'Unexpected response'):'HTTP '+r.status;
+  }).catch(()=>item.state='Unreachable').finally(()=>{item.busy=false;item.at=Date.now()});
+ }
+ return [name,item.state==='Online'?'done':item.state==='Checking'?'active':'failed',item.busy?'Probe running':new Date(item.at).toISOString(),item.state];
+}
+async function status(){
+ const pc=connected();
+ const rows=[
+ ['Render relay','done','HTTP request received','Online'],
+ check('Original lab','https://hft-exchange-lab.onrender.com/health',v=>JSON.parse(v).status==='ok',90000),
+ check('Angular terminal','http://127.0.0.1:'+port+'/',v=>v.includes('<hft-desk>')),
+ check('Java paper engine',demo+'/state',v=>JSON.parse(v).online,5000),
+ check('Firebase Hosting','https://hft-exchange-lab.web.app/',v=>v.includes('<hft-desk>'),60000),
+ ['Windows bridge',pc?'done':'blocked','Authenticated outbound link',pc?'Connected':'Offline']
+ ];
+ let services=[];
+ if(pc)try{
+  const r=await fetch('http://127.0.0.1:'+port+'/api/state?symbol=RELIANCE',{signal:AbortSignal.timeout(3000)});
+  if(r.ok)services=(await r.json()).services||[];
+ }catch{}
+ for(const name of ['gateway','risk','sequencer','matching','oms','telemetry']){
+  const s=services.find(row=>row.stage===name);
+  rows.push(['PC · '+name,s?(s.online?'done':'failed'):'queued',s?'PID '+s.pid+' · '+s.processed+' processed':pc?'Waiting for heartbeat':'Bridge disconnected',s?(s.online?'Online':'Offline'):'Unknown']);
+ }
+ return rows;
+}
 let orders=0,reads=0;
 setInterval(()=>{orders=reads=0},1000).unref();
 const server=http.createServer({requestTimeout:15000},async(req,res)=>{
@@ -38,10 +71,13 @@ const server=http.createServer({requestTimeout:15000},async(req,res)=>{
   if(path==='/health')return json(200,{online:true,connected:connected()});
   if(path==='/project.json'){
    const report=JSON.parse(await readFile('monitor/report.json','utf8'));
+   report.systems=await status();
    report.checked=new Date().toISOString();
    report.relay={online:true,connected:connected()};
    report.deployments[1]=['Render · free','done','Paper terminal and relay online'];
    if(connected())report.deployments[0]=['Windows PC','active','Bridge connected · inspect terminal for process health'];
+   report.deployments[2]=report.systems[4];
+   report.blockers=report.systems.filter(r=>['failed','blocked'].includes(r[1])).map(r=>r[0]+' · '+r[3]);
    return json(200,report);
   }
   if(req.method==='POST'?path==='/demo/orders':/^\/demo\/(state(\?symbol=[A-Z0-9]{1,16})?|events)$/.test(path)){

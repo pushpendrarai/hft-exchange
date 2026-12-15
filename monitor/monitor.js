@@ -11,6 +11,8 @@ function group(data,key){
   }).join('')||'<div class="note">Awaiting results</div>');
 }
 function render(d,live){
+  if(d.systems)group(d,'systems');
+  else show('systems','<div class="note">Live service checks unavailable</div>');
   const age=Date.now()-Date.parse(d.updated);
   const stale=age>600000;
   if(stale)d.agents=d.agents.map(a=>a[1]==='active'?[a[0],'idle',a[2],'Stale']:a);
@@ -37,7 +39,7 @@ async function refresh(){
     const d=await r.json();render(d,!!d.checked);
   }catch{
     try{const r=await fetch('./report.json',{cache:'no-store'});render(await r.json(),false)}
-    catch{el('signal').textContent='Connection lost';el('signal').className='failed'}
+    catch{show('systems','<div class="note">Connection lost · current health unknown</div>');el('signal').textContent='Connection lost';el('signal').className='failed'}
   }finally{setTimeout(refresh,5000)}
 }
 refresh();

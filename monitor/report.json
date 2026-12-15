@@ -2,8 +2,8 @@
   "phases": [
     [
       "Independent JVMs",
-      "active",
-      "Six separate JVMs verified on Linux. Windows launch pending."
+      "done",
+      "Six Windows processes verified, including restart and recovery."
     ],
     [
       "Queue & Disruptor",
@@ -17,8 +17,8 @@
     ],
     [
       "Hybrid deployment",
-      "blocked",
-      "Signed loopback tested. Windows pairing and Firebase release pending."
+      "active",
+      "See live checks for bridge and Firebase connectivity."
     ],
     [
       "Automated tests",
@@ -39,7 +39,7 @@
   "agents": [
     [
       "Architecture & integration",
-      "active",
+      "done",
       "Gateway, telemetry, Windows launch and release coordination"
     ],
     [
@@ -138,13 +138,19 @@
       "done",
       "Monitor, order submission and six stages",
       "Pass"
+    ],
+    [
+      "Windows integration",
+      "done",
+      "11 checks · worker failure and restart",
+      "Pass"
     ]
   ],
   "deployments": [
     [
       "Windows PC",
       "blocked",
-      "Local pairing pending"
+      "Bridge disconnected"
     ],
     [
       "Render · free",
@@ -158,8 +164,7 @@
     ]
   ],
   "blockers": [
-    "Windows host unavailable for final launch and key pairing.",
-    "Firebase Spark site awaits authenticated deployment."
+    "Live status unavailable in saved report."
   ],
   "log": [
     "Read GitHub issues #1–7 and verified the existing free Render service.",
@@ -168,7 +173,8 @@
     "Compiled Java gateway, workers and telemetry.",
     "Initialized classic Hosting on Firebase Spark.",
     "Verified six distinct Linux processes before and after restart.",
-    "Fixed initial trace selection and passed browser test."
+    "Fixed initial trace selection and passed browser test.",
+    "All 11 Windows integration checks passed."
   ],
-  "updated": "2026-12-15T03:31:35.325793+00:00"
+  "updated": "2026-12-15T13:34:23.933Z"
 }
