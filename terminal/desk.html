@@ -1,0 +1,49 @@
+<header><nav><strong><svg width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="7" fill="#96e4ff"/><path d="M6 11v8m6-14v20m6-17v14m6-11v8" stroke="#0c2334" stroke-width="3"/></svg> HFT Exchange</strong>
+<div class="toggle" *ngIf="!local"><button data-testid="demo" [disabled]="busy" [class.on]="mode==='demo'" (click)="switchMode('demo')">Hosted demo</button><button [disabled]="busy" [class.on]="mode==='pc'" (click)="switchMode('pc')">Windows PC</button></div>
+<a href="./monitor/">Project monitor ↗</a></nav></header>
+<main>
+<div class="head"><form (ngSubmit)="changeSymbol()"><input aria-label="Symbol" maxlength="16" [(ngModel)]="search" name="symbol"/><button [disabled]="busy" title="Load symbol">↵</button></form><div><span [class]="connected&&data.online?'good':'pending'">● {{connected?(data.online?(feed?'Live':'Polling'):'Paused'):'Disconnected'}}</span>
+<small>{{mode==='pc'?'Six JVMs · Windows':'One JVM · in-memory demo'}} · Shared paper book</small></div><div class="right">Paper trading only<small>Anyone can amend or cancel open orders.</small></div></div>
+<div class="notice" *ngIf="!connected||!data.online">{{mode==='pc'?'Waiting for the Windows engine and its services.':'Connecting to the demo. The free host may take a minute to wake up.'}} Orders are disabled.</div>
+<div class="layout">
+<section id="ticket"><h2>Order ticket <small>{{symbol}}</small></h2>
+<div class="toggle sides"><button *ngFor="let s of ['BUY','SELL']" [disabled]="!!target||busy" [class]="side===s?s:''" (click)="side=s">{{s}}</button></div>
+<label>Order type<select [(ngModel)]="type" [disabled]="!!target||busy"><option *ngFor="let t of ['LIMIT','MARKET','IOC','FOK']">{{t}}</option></select></label>
+<label>Price · ticks<input type="number" min="1" [(ngModel)]="price" [disabled]="type==='MARKET'||busy"></label>
+<label>{{target?'New remaining quantity':'Quantity'}}<input type="number" min="1" [(ngModel)]="qty" [disabled]="busy"></label>
+<button data-testid="submit" class="submit" [class]="side" (click)="send(null)" [disabled]="!ready">{{busy?'Submitting…':target?'Amend '+target.slice(0,8):side+' '+symbol}}</button>
+<button *ngIf="target" (click)="target=''" [disabled]="busy">Discard edit</button>
+<div class="feedback" role="status" [class.bad]="error">{{error||message||'Integer ticks · simulated fills'}}</div>
+</section>
+<section class="path"><h2>Order path <small>{{playing?'Slow replay':selected?'#'+(selected.sequence||'…'):'Waiting for an order'}}</small><button (click)="trace(selected,true)" [disabled]="selected?.steps?.length!==6">↻ Replay</button></h2>
+<div class="nodes"><button data-testid="stage" *ngFor="let s of stages;let i=index" [class]="classify(selected,visible,i)" [class.focus]="node===i" (click)="node=i">
+<span>{{i+1}}</span><b>{{s==='oms'?'OMS':(s|titlecase)}}</b><small>{{ns(step(i)?.durationNs)}}</small></button></div>
+<div class="inspect">
+<div><b>{{stages[node]|uppercase}}</b> <small>{{service(node)?.online?'Online':'—'}} · PID {{service(node)?.pid||'—'}}</small></div>
+<p>{{descriptions[node]}}</p>
+<div class="metrics"><div>Processing<b>{{ns(step(node)?.durationNs)}}</b></div><div>Cumulative<b>{{ns(step(node)?.elapsedNs)}}</b></div><div>{{mode==='pc'?'Queue index':'Processed'}}<b>{{mode==='pc'?(step(node)?.index||'—'):(service(node)?.processed??'—')}}</b></div></div>
+</div>
+<div class="result" *ngIf="selected"><span [class]="status==='REJECTED'?'bad':visible===6?'good':'pending'">{{status}}</span> {{selected.command.symbol}} · {{selected.command.id.slice(0,8)}} <b>{{ns(step(5)?.elapsedNs)}}</b></div>
+<p *ngIf="visible===6&&selected?.result?.reason">{{selected.result.reason}}</p>
+<div class="legend"><span class="good">● Complete</span><span class="pending">● Processing</span><span class="bad">● Rejected</span></div>
+</section>
+<section class="book"><h2>Order book <small>{{symbol}}</small></h2><div class="line muted"><span>Price</span>Units</div>
+<div class="levels asks"><button *ngFor="let l of (data.asks||[]).slice(0,5).reverse()" (click)="price=l.price"><i [style.width.%]="100*l.qty/depth"></i><span class="bad">{{l.price}}</span>{{l.qty}}</button><p *ngIf="!data.asks?.length">No asks</p></div>
+<div class="line spread">Spread <b>{{data.asks?.length&&data.bids?.length?data.asks[0].price-data.bids[0].price:'—'}}</b></div>
+<div class="levels"><button *ngFor="let l of (data.bids||[]).slice(0,5)" (click)="price=l.price"><i [style.width.%]="100*l.qty/depth"></i><span class="good">{{l.price}}</span>{{l.qty}}</button><p *ngIf="!data.bids?.length">No bids</p></div>
+</section>
+<section class="orders"><div class="tabs"><button *ngFor="let t of ['History','Open orders','Trades']" (click)="tab=t" [class.sel]="t===tab">{{t}}</button></div>
+<div class="scroll">
+<table *ngIf="tab==='History'"><thead><tr><th>Time</th><th>Order ID</th><th>Symbol</th><th>Action</th><th>Side</th><th>Qty</th><th>Status</th><th>Latency</th><th>Trace</th></tr></thead>
+<tbody><tr *ngFor="let e of rows" [class.chosen]="selected?.command?.id===e.command.id"><td>{{time(e.steps[0].timestamp)}}</td><td [title]="e.command.id">{{e.command.id.slice(0,8)}}</td><td>{{e.command.symbol}}</td><td>{{e.command.action==='NEW'?e.command.type:e.command.action}}</td><td [class]="e.command.side==='BUY'?'good':'bad'">{{e.command.side}}</td><td>{{e.command.qty}}</td><td [class]="e.result?.status==='REJECTED'?'bad':'good'">{{e.result?.status}}</td><td>{{ns(e.steps[5]?.elapsedNs)}}</td><td><button (click)="trace(e,true)">Replay</button></td></tr></tbody></table>
+<table *ngIf="tab==='Open orders'"><thead><tr><th>ID</th><th>Symbol</th><th>Side</th><th>Price</th><th>Remaining</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let o of data.open"><td [title]="o.id">{{o.id.slice(0,8)}}</td><td>{{o.symbol}}</td><td>{{o.side}}</td><td>{{o.price}}</td><td>{{o.qty}}</td><td><button (click)="edit(o)" [disabled]="!ready">Amend</button> <button (click)="send(o)" [disabled]="!ready">Cancel</button></td></tr></tbody></table>
+<table *ngIf="tab==='Trades'"><thead><tr><th>Maker</th><th>Taker</th><th>Price</th><th>Quantity</th></tr></thead><tbody><tr *ngFor="let t of data.trades"><td>{{t.makerId.slice(0,8)}}</td><td>{{t.takerId.slice(0,8)}}</td><td>{{t.price}}</td><td>{{t.qty}}</td></tr></tbody></table>
+<p *ngIf="!(tab==='History'?rows:tab==='Trades'?data.trades:data.open)?.length">No entries yet. Submit a paper limit order to begin.</p>
+</div></section>
+<section><h2>Shard routing <small>{{selected&&selected.shard>=0?'S'+selected.shard:'—'}}</small></h2>
+<ng-container *ngIf="mode==='pc';else demo"><p>LMAX Disruptor · ring slots</p>
+<div class="ring" *ngFor="let r of rings"><div class="line">S{{r.shard}} <span>{{r.used}} / {{r.capacity}} · peak {{r.highWater}}</span></div><progress [value]="r.used" [max]="r.capacity"></progress></div>
+<p *ngIf="!rings.length">Waiting for ring samples</p></ng-container>
+<ng-template #demo><p>Hosted orders use a shared, in-memory book. Restarting the host clears the book.</p><p>Switch to Windows PC for Chronicle Queue indexes and Disruptor ring utilization.</p></ng-template>
+</section>
+</div></main>

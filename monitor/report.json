@@ -1,0 +1,181 @@
+{
+  "phases": [
+    [
+      "Independent JVMs",
+      "done",
+      "Six Windows processes verified, including restart and recovery."
+    ],
+    [
+      "Queue & Disruptor",
+      "done",
+      "1,202-command recovery test and four bounded rings verified."
+    ],
+    [
+      "Trading terminal",
+      "done",
+      "Angular browser test passed, including order animation."
+    ],
+    [
+      "Hybrid deployment",
+      "done",
+      "Firebase and Render verified. Signed PC connection tested with six distinct JVMs."
+    ],
+    [
+      "Automated tests",
+      "done",
+      "Passed worker failure, restart, concurrency and browser tests."
+    ],
+    [
+      "Independent review",
+      "done",
+      "Independent review passed for the isolated paper demo."
+    ],
+    [
+      "Release",
+      "active",
+      "Isolated release live. Original service preserved."
+    ]
+  ],
+  "agents": [
+    [
+      "Architecture & integration",
+      "done",
+      "Gateway, telemetry, Windows launch and release coordination"
+    ],
+    [
+      "Java pipeline",
+      "done",
+      "Windows launch and shutdown"
+    ],
+    [
+      "Matching engine",
+      "done",
+      "Risk, price–time priority and order amendments"
+    ],
+    [
+      "Angular",
+      "done",
+      "Trading desk, architecture trace and order replay"
+    ],
+    [
+      "DevOps",
+      "done",
+      "Render relay, signed bridge and disconnect handling"
+    ],
+    [
+      "QA",
+      "done",
+      "End-to-end tests and restart verification"
+    ],
+    [
+      "Independent review",
+      "done",
+      "Correctness, security, performance and release decision"
+    ],
+    [
+      "Hosted sandbox",
+      "done",
+      "Shared in-memory paper book and stage measurements"
+    ]
+  ],
+  "builds": [
+    [
+      "Java 21",
+      "done",
+      "9 source files compiled",
+      "Pass"
+    ],
+    [
+      "Angular",
+      "done",
+      "Production bundle built"
+    ],
+    [
+      "Integration",
+      "done",
+      "Java and Node tested together"
+    ]
+  ],
+  "tests": [
+    [
+      "Matching engine",
+      "done",
+      "9 suites · 2,000-command replay",
+      "Pass"
+    ],
+    [
+      "Pipeline recovery",
+      "done",
+      "1,202 commands · 4 shards",
+      "Pass"
+    ],
+    [
+      "Signed relay",
+      "done",
+      "Loopback signature, replay and disconnect",
+      "Pass"
+    ],
+    [
+      "Integration",
+      "done",
+      "11 checks including worker loss and restart",
+      "Pass"
+    ],
+    [
+      "Angular",
+      "done",
+      "3 unit tests",
+      "Pass"
+    ],
+    [
+      "Hosted demo",
+      "done",
+      "SSE, matching, depth and duplicates",
+      "Pass"
+    ],
+    [
+      "Chromium",
+      "done",
+      "Monitor, order submission and six stages",
+      "Pass"
+    ],
+    [
+      "Windows integration",
+      "done",
+      "11 checks · worker failure and restart",
+      "Pass"
+    ]
+  ],
+  "deployments": [
+    [
+      "Windows PC",
+      "blocked",
+      "Bridge disconnected"
+    ],
+    [
+      "Render · free",
+      "done",
+      "Original lab live"
+    ],
+    [
+      "Firebase · Spark",
+      "blocked",
+      "Site created. No release yet."
+    ]
+  ],
+  "blockers": [
+    "Live status unavailable in saved report."
+  ],
+  "log": [
+    "Read GitHub issues #1–7 and verified the existing free Render service.",
+    "Created the isolated feat/hybrid-exchange branch.",
+    "Defined service contracts and assigned implementation and QA.",
+    "Compiled Java gateway, workers and telemetry.",
+    "Initialized classic Hosting on Firebase Spark.",
+    "Verified six distinct Linux processes before and after restart.",
+    "Fixed initial trace selection and passed browser test.",
+    "All 11 Windows integration checks passed.",
+    "Verified the public PC endpoint and Firebase Hosting release."
+  ],
+  "updated": "2026-12-15T13:37:44.707Z"
+}

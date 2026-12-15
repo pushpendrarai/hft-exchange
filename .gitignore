@@ -1,0 +1,16 @@
+engine/out/
+engine/target/
+engine/classpath.txt
+*.log
+*.key
+*private*.pem
+node_modules/
+terminal/dist/
+qa/results/
+runtime/
+.firebase/
+dist/
+__pycache__/
+project.json
+*.class
+.env
